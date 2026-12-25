@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSON from an AI chat, made valid · Shakra</title>
+<meta name="description" content="Paste the JSON an AI chat gave you: this repairs the code fences, single quotes, trailing commas, comments and True/None, then shows what it changed. Runs in the browser, no account, no cookies.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23070a10'/%3E%3Cpath d='M11 8h11l-4 8 4 8H11l4-8z' fill='%23ff2f4d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="brand" href="https://shakrama.blogspot.com/" title="Shakra, free coding and cyber security lessons">
+    <img class="brand-logo" src="logo.png" alt="Shakra logo" width="52" height="52">
+    <span class="brand-text">
+      <span class="mark">SHAKRA<span class="slash">/</span></span>
+      <span class="tag">Free coding &amp; cyber security lessons · تعلّم البرمجة والأمن السيبراني مجاناً</span>
+    </span>
+  </a>
+  <nav class="links" aria-label="Shakra links">
+    <a href="https://shakrama.blogspot.com/">Blog</a>
+    <a href="https://github.com/shakra000">GitHub</a>
+    <a href="https://www.youtube.com/@Shakra_2200">YouTube</a>
+  </nav>
+</header>
+
+<main>
+  <p class="print-title">Shakra · JSON from an AI chat, made valid · github.com/shakra000/shakra-python-jsonfix</p>
+  <h1>JSON from an AI chat, made valid</h1>
+  <p class="lede">A chat model answers with JSON and it is almost right: wrapped in a code fence, some single quotes, a trailing comma, a comment, <code>True</code> where JSON wants <code>true</code>. Paste it here. It repairs the parts that have exactly one sensible meaning, tells you what it changed, and gives you JSON you can copy. Nothing is guessed: if it cannot be repaired it says so.</p>
+  <p class="lede ar" lang="ar" dir="rtl">شات بوت بيرجّع لك JSON وناقصه شغلات: ملفوف بكود فينس، فيه علامات تنصيص مفردة، فاصلة زايدة، كومنت، و True بدل true. الصقه هون: بيصلّح الشغلات اللي إلها معنى واحد واضح، وبيقول لك شو غيّر، وبيعطيك JSON جاهز تنسخه. وما بيخمّن: إذا ما قدر يصلّح بيقول لك.</p>
+
+  <div class="layout">
+    <section class="card input-col" aria-label="Paste the JSON">
+      <h2>1. Paste what the chat gave you</h2>
+      <label class="field-label" for="input">Paste it here, nothing leaves this tab</label>
+      <textarea id="input" spellcheck="false" dir="ltr" placeholder="Paste the whole answer, prose and code fence included."></textarea>
+      <div class="toolbar">
+        <button type="button" class="primary" id="sample">Try it with a sample</button>
+        <button type="button" class="ghost" id="clear">Clear</button>
+      </div>
+      <p id="status" class="status" role="status"></p>
+    </section>
+
+    <section class="card result-col" aria-label="What was wrong and the fixed JSON">
+      <div class="result-head">
+        <h2>What was wrong</h2>
+        <p id="summary" class="summary">Nothing pasted yet.</p>
+      </div>
+      <ul id="repairs" class="changes" aria-label="What was changed"></ul>
+
+      <div class="redacted">
+        <h2>2. The JSON you can use</h2>
+        <label class="field-label" for="output">Valid JSON, ready to copy</label>
+        <textarea id="output" spellcheck="false" dir="ltr" readonly></textarea>
+        <div class="toolbar">
+          <button type="button" class="primary" id="copy" disabled>Copy the JSON</button>
+        </div>
+        <p id="hint" class="hint">Repairs are listed above, one line each, so you can see exactly what changed.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="card cli">
+    <h2>Same thing in a terminal</h2>
+    <p class="hint">The page is a copy of the Python tool in this repository. The tool keeps very large numbers exact; the page uses the browser's own JSON parser.</p>
+    <pre><code>curl -O https://raw.githubusercontent.com/shakra000/shakra-python-jsonfix/main/jsonfix.py
+python3 jsonfix.py reply.txt            # read a file
+cat reply.txt | python3 jsonfix.py      # or a pipe
+python3 jsonfix.py reply.txt --out fixed.json</code></pre>
+  </section>
+
+  <section class="card limits">
+    <h2>What this does not do</h2>
+    <ul>
+      <li>It only repairs what has <strong>exactly one sensible meaning</strong>: a code fence, prose around the JSON, single or curly quotes, a comment, a trailing comma, an unquoted key, <code>True</code>/<code>False</code>/<code>None</code>/<code>NaN</code>. A missing bracket, a dropped field or a value the model made up is not something it can know, so it reports an error instead of guessing.</li>
+      <li>It does not know whether the <strong>content is right</strong>. Valid JSON can still hold the wrong answer; this only fixes the shape.</li>
+      <li>The page parses with the browser's JSON parser, so a number larger than 2^53 loses precision there. The Python tool keeps it exact.</li>
+      <li>It does not check your schema or your types. If a field should be a number and the model wrote a string, that is still a string.</li>
+      <li>Nothing is uploaded and there are no cookies: the repair runs in this tab, and the only network call on this page is the visit counter in the footer.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>Built by <a href="https://shakrama.blogspot.com/">Shakra</a> · MIT licence · No cookies, no personal data. Visits: <span id="visits">&mdash;</span>.
+     <span class="foot-links"><a href="https://shakrama.blogspot.com/">Blog</a> · <a href="https://github.com/shakra000">GitHub</a> · <a href="https://www.youtube.com/@Shakra_2200">YouTube</a></span></p>
+</footer>
+
+<script src="jsonfix.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+  var el = document.getElementById("visits");
+  if (!el || !window.fetch) return;
+  fetch("https://abacus.jasoncameron.dev/hit/shakra-tools/shakra-python-jsonfix", { cache: "no-store" })
+    .then(function (r) { return r.json(); })
+    .then(function (data) { if (data && typeof data.value === "number") el.textContent = data.value; })
+    .catch(function () {});
+})();
+</script>
+</body>
+</html>
